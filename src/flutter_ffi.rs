@@ -2553,7 +2553,7 @@ pub fn main_support_remove_wallpaper() -> bool {
 }
 
 pub fn is_incoming_only() -> SyncReturn<bool> {
-    SyncReturn(config::is_incoming_only())
+    SyncReturn(match option_env!("IS_INCOMING_ONLY") { Some(v) => v == "Y", None => true })
 }
 
 pub fn is_outgoing_only() -> SyncReturn<bool> {
@@ -2582,7 +2582,7 @@ pub fn is_disable_group_panel() -> SyncReturn<bool> {
 
 // windows only
 pub fn is_disable_installation() -> SyncReturn<bool> {
-    SyncReturn(config::is_disable_installation())
+    SyncReturn(match option_env!("DISABLE_INSTALLATION") { Some(v) => v == "Y", None => true })
 }
 
 pub fn is_preset_password() -> bool {
