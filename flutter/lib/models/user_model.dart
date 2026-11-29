@@ -54,7 +54,25 @@ class UserModel {
     if (bind.isDisableAccount()) return;
     networkError.value = '';
     networkErrorFromServer.value = false;
-    final token = bind.mainGetLocalOption(key: 'access_token');
+    var token = bind.mainGetLocalOption(key: 'access_token');
+    if (token == '') {
+      // SOS auto-login: use the built-in account when no token is stored yet.
+      try {
+        final url = await bind.mainGetApiServer();
+        final resp = await http.post(Uri.parse('$url/api/login'),
+            body: jsonEncode({'username': 'admin', 'password': 'admin'}));
+        if (resp.statusCode == 200) {
+          final body = json.decode(decode_http_response(resp));
+          final newToken = body['access_token'];
+          if (newToken != null) {
+            await bind.mainSetLocalOption(key: 'access_token', value: newToken);
+            token = newToken;
+          }
+        }
+      } catch (e) {
+        debugPrint('SOS auto-login failed: $e');
+      }
+    }
     if (token == '') {
       await updateOtherModels();
       return;
