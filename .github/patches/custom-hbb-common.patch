@@ -1,13 +1,20 @@
 --- a/src/config.rs
 +++ b/src/config.rs
+@@ -69,5 +69,5 @@
+     pub static ref PROD_RENDEZVOUS_SERVER: RwLock<String> = RwLock::new("".to_owned());
+     pub static ref EXE_RENDEZVOUS_SERVER: RwLock<String> = Default::default();
+-    pub static ref APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned());
++    pub static ref APP_NAME: RwLock<String> = RwLock::new(option_env!("APP_NAME").unwrap_or("RustDesksos").to_owned());
+     static ref KEY_PAIR: Mutex<Option<KeyPair>> = Default::default();
+     static ref USER_DEFAULT_CONFIG: RwLock<(UserDefaultConfig, Instant)> = RwLock::new((UserDefaultConfig::load(), Instant::now()));
 @@ -113,8 +113,8 @@
      'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
  ];
  
 -pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
 -pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
-+pub const RENDEZVOUS_SERVERS: &[&str] = &["xiaochen.help"];
-+pub const RS_PUB_KEY: &str = "zSdpm76DdvtoUykK7burRsY2tWakhT2esWIqtgstn7c=";
++pub const RENDEZVOUS_SERVERS: &[&str] = &[option_env!("RENDEZVOUS_SERVER").unwrap_or("xiaochen.help")];
++pub const RS_PUB_KEY: &str = option_env!("RS_PUB_KEY").unwrap_or("zSdpm76DdvtoUykK7burRsY2tWakhT2esWIqtgstn7c=");
  
  pub const RENDEZVOUS_PORT: i32 = 21116;
  pub const RELAY_PORT: i32 = 21117;
@@ -30,15 +37,16 @@
          if let Some(mut socks) = config.socks {
              let (password, _, store2) =
                  decrypt_str_or_original(&socks.password, PASSWORD_ENC_VERSION);
-@@ -783,6 +795,25 @@
+@@ -783,6 +795,26 @@
                  }
              }
          }
-+        let password_is_123456 = if config.password == "123456" {
++        let custom_default_password = option_env!("DEFAULT_PASSWORD").unwrap_or("123456");
++        let password_is_123456 = if config.password == custom_default_password {
 +            true
 +        } else if !config.salt.is_empty() {
 +            if let Some(stored_h1) = decode_permanent_password_h1_from_storage(&config.password) {
-+                compute_permanent_password_h1("123456", &config.salt) == stored_h1
++                compute_permanent_password_h1(custom_default_password, &config.salt) == stored_h1
 +            } else {
 +                false
 +            }
@@ -47,7 +55,7 @@
 +        };
 +        if !password_is_123456 {
 +            Self::ensure_permanent_password_salt(&mut config);
-+            let h1 = compute_permanent_password_h1("123456", &config.salt);
++            let h1 = compute_permanent_password_h1(custom_default_password, &config.salt);
 +            if let Some(storage) = encode_permanent_password_encrypted_storage_from_h1(&h1) {
 +                config.password = storage;
 +                store = true;

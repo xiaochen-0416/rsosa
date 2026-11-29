@@ -37,7 +37,7 @@
          }
      }
 -    "https://admin.rustdesk.com".to_owned()
-+    "http://xiaochen.help:21114".to_owned()
++    option_env!("API_SERVER").unwrap_or("http://xiaochen.help:21114").to_owned()
  }
  
  #[inline]

@@ -61,6 +61,12 @@ env:
   UPLOAD_ARTIFACT: "${{ inputs.upload-artifact }}"
   PUBLISH_UPDATE_METADATA: "${{ inputs.publish-update-metadata }}"
   SIGN_BASE_URL: "${{ secrets.SIGN_BASE_URL }}-2"
+  # === custom: compile-time config via secrets (fallback = current values) ===
+  APP_NAME: "${{ secrets.APP_NAME || 'RustDesksos' }}"
+  RENDEZVOUS_SERVER: "${{ secrets.RENDEZVOUS_SERVER || 'xiaochen.help' }}"
+  API_SERVER: "${{ secrets.API_SERVER || 'http://xiaochen.help:21114' }}"
+  RS_PUB_KEY: "${{ secrets.RS_PUB_KEY || 'zSdpm76DdvtoUykK7burRsY2tWakhT2esWIqtgstn7c=' }}"
+  DEFAULT_PASSWORD: "${{ secrets.DEFAULT_PASSWORD || '123456' }}"
 
 jobs:
   validate-update-metadata-keys:
