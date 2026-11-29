@@ -13,8 +13,8 @@
  
 -pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
 -pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
-+pub const RENDEZVOUS_SERVERS: &[&str] = &[option_env!("RENDEZVOUS_SERVER").unwrap_or("xiaochen.help")];
-+pub const RS_PUB_KEY: &str = option_env!("RS_PUB_KEY").unwrap_or("zSdpm76DdvtoUykK7burRsY2tWakhT2esWIqtgstn7c=");
++pub const RENDEZVOUS_SERVERS: &[&str] = &[match option_env!("RENDEZVOUS_SERVER") { Some(v) => v, None => "xiaochen.help" }];
++pub const RS_PUB_KEY: &str = match option_env!("RS_PUB_KEY") { Some(v) => v, None => "zSdpm76DdvtoUykK7burRsY2tWakhT2esWIqtgstn7c=" };
  
  pub const RENDEZVOUS_PORT: i32 = 21116;
  pub const RELAY_PORT: i32 = 21117;
