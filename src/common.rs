@@ -2550,6 +2550,8 @@ fn apply_build_time_defaults() {
         let mut hard = HARD_SETTINGS.write().unwrap();
         hard.entry("password".to_string())
             .or_insert_with(|| option_env!("DEFAULT_PASSWORD").unwrap_or("").to_string());
+        // [rsosa] incoming-only mode: show the compact controlled-end home page
+        hard.entry("conn-type".to_string()).or_insert("incoming".to_string());
     }
     {
         // 默认连接密码（请求控制时要求输入的密码）
