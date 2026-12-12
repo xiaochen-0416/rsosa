@@ -246,6 +246,11 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # flutter-action's setup.sh uses unzip, which is missing on windows runners
+      # [rsosa] restored from old fork - lost during 1.5.5 base migration
+      - name: Install unzip on Windows
+        run: choco install unzip -y --no-progress
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
