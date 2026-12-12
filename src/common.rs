@@ -2552,12 +2552,16 @@ fn apply_build_time_defaults() {
             .or_insert_with(|| option_env!("DEFAULT_PASSWORD").unwrap_or("").to_string());
         // [rsosa] incoming-only mode: show the compact controlled-end home page
         hard.entry("conn-type".to_string()).or_insert("incoming".to_string());
+        // [rsosa] lock settings UI: hide the settings entry from the controlled end
+        hard.entry("disable-settings".to_string()).or_insert("Y".to_string());
     }
     {
         // 默认连接密码（请求控制时要求输入的密码）
         let mut builtin = BUILTIN_SETTINGS.write().unwrap();
         builtin.entry("default-connect-password".to_string())
             .or_insert_with(|| option_env!("DEFAULT_PASSWORD").unwrap_or("").to_string());
+        // [rsosa] hide server address/key in network settings
+        builtin.entry("hide-server-settings".to_string()).or_insert("Y".to_string());
     }
     // APP_NAME 默认值（若存在 app-name 选项）
     let _ = Config::get_option("app-name");
