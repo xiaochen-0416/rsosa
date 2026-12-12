@@ -1096,7 +1096,10 @@ pub fn main_set_option(key: String, value: String) -> hbb_common::anyhow::Result
 // compiled-in values for real connections. Do NOT change global get_options()
 // (used by IPC / sync / trusted-devices).
 fn ui_options_with_hidden_server() -> String {
-    let mut m = get_options();
+    // get_options() already returns a JSON string (ui_interface::get_options),
+    // so parse it into a map, blank the server fields, then serialize back.
+    let mut m: HashMap<String, String> =
+        serde_json::from_str(&get_options()).unwrap_or_default();
     for k in [
         "custom-rendezvous-server",
         "relay-server",
