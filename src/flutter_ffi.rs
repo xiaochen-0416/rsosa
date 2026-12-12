@@ -1091,12 +1091,29 @@ pub fn main_set_option(key: String, value: String) -> hbb_common::anyhow::Result
     Ok(())
 }
 
+// [rsosa] UI-only view of options: blank out server fields so the settings
+// dialog shows empty inputs, while internal get_option() still uses the
+// compiled-in values for real connections. Do NOT change global get_options()
+// (used by IPC / sync / trusted-devices).
+fn ui_options_with_hidden_server() -> String {
+    let mut m = get_options();
+    for k in [
+        "custom-rendezvous-server",
+        "relay-server",
+        "api-server",
+        "key",
+    ] {
+        m.insert(k.to_string(), String::new());
+    }
+    serde_json::to_string(&m).unwrap_or_default()
+}
+
 pub fn main_get_options() -> String {
-    get_options()
+    ui_options_with_hidden_server()
 }
 
 pub fn main_get_options_sync() -> SyncReturn<String> {
-    SyncReturn(get_options())
+    SyncReturn(ui_options_with_hidden_server())
 }
 
 pub fn main_set_options(json: String) -> hbb_common::anyhow::Result<()> {
