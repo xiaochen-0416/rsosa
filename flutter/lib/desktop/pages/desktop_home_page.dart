@@ -220,7 +220,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   ?.color
                                   ?.withOpacity(0.5)),
                         ).marginOnly(top: 5),
-                        buildPopupMenu(context)
+                        const SizedBox.shrink() // [rsosa] hide 3-dot settings menu
                       ],
                     ),
                   ),
@@ -357,7 +357,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           ),
                           onHover: (value) => refreshHover.value = value,
                         ).marginOnly(right: 8, top: 4),
-                      if (!bind.isDisableSettings())
+                      if (false) // [rsosa] hide pencil/change-password button
                         InkWell(
                           child: Tooltip(
                             message: translate('Change Password'),
@@ -428,7 +428,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   Widget buildHelpCards(String updateUrl) {
-    if (isWindows &&
+    if (false && // [rsosa] hide install-daemon/startup card
+        isWindows &&
         !bind.isDisableInstallation() &&
         bind.mainIsInstalled() &&
         !bind.isOutgoingOnly() &&
