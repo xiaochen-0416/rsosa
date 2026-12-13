@@ -677,6 +677,11 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      # sciter packaging downloads usbmmidd_v2.zip and needs unzip, missing on windows runners
+      # [rsosa] same fix as build-for-windows-flutter
+      - name: Install unzip on Windows
+        run: choco install unzip -y --no-progress
+
       - name: Install LLVM and Clang
         uses: rustdesk-org/install-llvm-action-32bit@6aa7d9ad3df84dff01cd4596dd0fc880a7f47fce # no release tag; commit 2026-05-26
         with:
