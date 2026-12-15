@@ -2585,6 +2585,14 @@ jobs:
           EOF
           sudo dpkg --add-architecture riscv64
           sudo apt-get update -y
+          # Multi-Arch: same libraries (libgcc-s1, libstdc++6, gcc-14-base, libc6,
+          # linux-libc-dev) must carry the SAME version on amd64 and riscv64. The runner
+          # image ships older amd64 copies; apt-get update only refreshes indexes and
+          # never upgrades installed packages, so the :riscv64 counterparts resolve to
+          # newer versions from ports and apt aborts with "held broken packages".
+          # Upgrade the amd64 side first so both architectures converge on one version.
+          sudo apt-get install -y --no-install-recommends --allow-change-held-packages \
+            libgcc-s1:amd64 libstdc++6:amd64 gcc-14-base:amd64 libc6:amd64 linux-libc-dev:amd64
           # qemu-user-static satisfies libglib2.0-dev:riscv64's `python3 | qemu-user-static`,
           # which would otherwise replace the host's python3 with the riscv64 one.
           sudo apt-get install -y --no-install-recommends gcc-riscv64-linux-gnu \
