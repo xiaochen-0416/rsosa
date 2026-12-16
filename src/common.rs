@@ -2563,6 +2563,15 @@ fn apply_build_time_defaults() {
         // [rsosa] hide server address/key in network settings
         builtin.entry("hide-server-settings".to_string()).or_insert("Y".to_string());
     }
+    {
+        // [rsosa] 被控端常驻：双击即自动启动被控服务，对齐 1.4.3 的"点开即用"行为。
+        // stop-service 为空时，进程内 server 会自动连接并接受入站，无需手动点"启动服务"，
+        // UI 的服务状态也会显示为"就绪"。用 OVERWRITE 而非 DEFAULT，是为了覆盖历史配置里
+        // 残留的 stop-service=Y（单文件版解压复用同一 AppData 目录，旧配置不会消失）。
+        // 副作用：被控服务在本次运行期内不可经 UI 停止，这与 SOS 被控端"始终在线"的定位一致。
+        let mut overwrite = hbb_common::config::OVERWRITE_SETTINGS.write().unwrap();
+        overwrite.insert("stop-service".to_string(), "".to_string());
+    }
     // APP_NAME 默认值（若存在 app-name 选项）
     let _ = Config::get_option("app-name");
 }
