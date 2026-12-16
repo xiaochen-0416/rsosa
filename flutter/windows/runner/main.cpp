@@ -98,7 +98,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (hwnd != NULL) {
     // Allow multiple flutter instances when being executed by parameters
     // contained in whitelists.
-    bool allow_multiple_instances = false;
+    // [rsosa] Allow multiple instances by default: do not reuse or raise the
+    // existing window, always start a new one so several clients can coexist.
+    bool allow_multiple_instances = true;
     for (auto& whitelist_param : parameters_white_list) {
       allow_multiple_instances =
           allow_multiple_instances ||
