@@ -1,0 +1,54 @@
+name: Auto Rerun Failed Tag Build
+
+# [rsosa] Auto-rerun failed jobs of the Flutter Tag Build.
+# The armv7 sciter job uses run-on-arch-action on an arm64 runner. It occasionally
+# fails with "exec format error" because the arm/v7 base image is pulled but
+# executed in an arm64 platform context. This is a flaky GitHub runner platform
+# detection issue, not a source defect: rerunning the failed job on a fresh
+# scheduler usually succeeds (historically attempt 3 built and uploaded the .deb).
+# Cap at 2 reruns (run_attempt < 3) to avoid an endless loop if runners stay broken.
+
+on:
+  workflow_run:
+    workflows: ["Flutter Tag Build"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun-failed-jobs:
+    runs-on: ubuntu-22.04
+    # Only act on failed, manually dispatched builds. The attempt cap is checked
+    # inside the step via the REST API (the run object reliably exposes run_attempt).
+    # workflow_run gives a read-only token for PR-originated parent runs; a
+    # workflow_dispatch run has write access, so `gh run rerun` is safe here.
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'workflow_dispatch'
+    steps:
+      - name: Rerun failed jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "Parent run $RUN_ID concluded failure."
+          ATTEMPT=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.run_attempt')
+          echo "Current attempt: $ATTEMPT"
+          if [ "$ATTEMPT" -ge 3 ]; then
+            echo "Attempt cap reached ($ATTEMPT >= 3); skipping to avoid an endless loop."
+            exit 0
+          fi
+          # Per project convention, only conclusion=failure counts as a build
+          # failure; cancelled/skipped do not. Count real failed jobs first so we
+          # don't issue an empty `gh run rerun --failed` when a run is merely cancelled.
+          FAILED_JOBS=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --paginate --jq '[.jobs[] | select(.conclusion == "failure")] | length')
+          echo "Failed jobs (conclusion=failure): $FAILED_JOBS"
+          if [ "$FAILED_JOBS" -gt 0 ]; then
+            gh run rerun "$RUN_ID" --failed --repo "$REPO"
+            echo "Rerun requested (attempt $ATTEMPT -> $((ATTEMPT + 1)))."
+          else
+            echo "No conclusion=failure jobs (only cancelled/skipped); nothing to rerun."
+          fi
