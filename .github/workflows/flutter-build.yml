@@ -1001,6 +1001,10 @@ jobs:
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
+    # [rsosa] Cap a stuck macOS build at 2h instead of GitHub's 6h default.
+    # Healthy builds take 37-64 min (measured on runs #13/#14), so 120 min
+    # leaves ample headroom while killing the occasional hung "Build rustdesk".
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
