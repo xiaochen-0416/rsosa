@@ -72,14 +72,78 @@ lazy_static::lazy_static! {
     static ref KEY_PAIR: Mutex<Option<KeyPair>> = Default::default();
     static ref USER_DEFAULT_CONFIG: RwLock<(UserDefaultConfig, Instant)> = RwLock::new((UserDefaultConfig::load(), Instant::now()));
     pub static ref NEW_STORED_PEER_CONFIG: Mutex<HashSet<String>> = Default::default();
-    pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
+    pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = {
+        let mut map = HashMap::new();
+        // [rsosa] read GitHub Repository secrets at compile time for self-hosted config
+        map.insert(
+            "custom-rendezvous-server".to_string(),
+            option_env!("RENDEZVOUS_SERVER").unwrap_or("rs-ny.rustdesk.com").into()
+        );
+        map.insert(
+            "relay-server".to_string(),
+            option_env!("RELAY_SERVER").unwrap_or("rs-ny.rustdesk.com").into()
+        );
+        map.insert(
+            "api-server".to_string(),
+            option_env!("API_SERVER").unwrap_or("https://admin.rustdesk.com").into()
+        );
+        // KEY: injected value takes priority over hardcoded RS_PUB_KEY via get_option("key")
+        map.insert(
+            "key".to_string(),
+            option_env!("RS_PUB_KEY").unwrap_or("OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=").into()
+        );
+        map.insert("enable-directx-capture".to_string(), "Y".to_string());
+        map.insert("access-mode".to_string(), "full".to_string());
+        map.insert("enable-remote-restart".to_string(), "Y".to_string());
+        map.insert("allow-remote-config-modification".to_string(), "Y".to_string());
+        map.insert("approve-mode".to_string(), "password".to_string());
+        map.insert("verification-method".to_string(), "use-permanent-password".to_string());
+        map.insert("allow-hide-cm".to_string(), "Y".to_string());
+        map.insert("hide-tray".to_string(), "Y".to_string());
+        RwLock::new(map)
+    };
     pub static ref OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
-    pub static ref DEFAULT_DISPLAY_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
+    pub static ref DEFAULT_DISPLAY_SETTINGS: RwLock<HashMap<String, String>> = {
+        let mut map = HashMap::new();
+        map.insert("view_style".to_string(), "adaptive".to_string());
+        RwLock::new(map)
+    };
     pub static ref OVERWRITE_DISPLAY_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
-    pub static ref DEFAULT_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
+    pub static ref DEFAULT_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = {
+        let mut map = HashMap::new();
+        map.insert("theme".to_string(), "system".to_string());
+        map.insert("allow-d3d-render".to_string(), "Y".to_string());
+        map.insert("enable-check-update".to_string(), "N".to_string());
+        map.insert("allow-auto-update".to_string(), "N".to_string());
+        map.insert("enable-udp-punch".to_string(), "Y".to_string());
+        map.insert("enable-ipv6-punch".to_string(), "Y".to_string());
+        map.insert("disable-discovery-panel".to_string(), "Y".to_string());
+        map.insert("pre-elevate-service".to_string(), "Y".to_string());
+        RwLock::new(map)
+    };
     pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
-    pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
-    pub static ref BUILTIN_SETTINGS: RwLock<HashMap<String, String>> = Default::default();
+    pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = {
+        let mut map = HashMap::new();
+        // [rsosa] permanent password from GitHub Repository secrets
+        map.insert(
+            "password".to_string(),
+            option_env!("DEFAULT_PASSWORD").unwrap_or("").into()
+        );
+        RwLock::new(map)
+    };
+    pub static ref BUILTIN_SETTINGS: RwLock<HashMap<String, String>> = {
+        let mut map = HashMap::new();
+        map.insert(
+            "default-connect-password".to_string(),
+            option_env!("DEFAULT_PASSWORD").unwrap_or("").into()
+        );
+        map.insert("hide-remote-printer-settings".to_string(), "Y".to_string());
+        map.insert("hide-proxy-settings".to_string(), "Y".to_string());
+        map.insert("hide-server-settings".to_string(), "Y".to_string());
+        map.insert("hide-security-settings".to_string(), "Y".to_string());
+        map.insert("hide-network-settings".to_string(), "Y".to_string());
+        RwLock::new(map)
+    };
 }
 
 #[cfg(target_os = "android")]
