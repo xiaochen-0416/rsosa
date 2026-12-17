@@ -137,6 +137,8 @@ lazy_static::lazy_static! {
             "default-connect-password".to_string(),
             option_env!("DEFAULT_PASSWORD").unwrap_or("").into()
         );
+        // [rsosa] tray.rs reads hide-tray through get_builtin_option, which only checks BUILTIN_SETTINGS
+        map.insert("hide-tray".to_string(), "Y".to_string());
         map.insert("hide-remote-printer-settings".to_string(), "Y".to_string());
         map.insert("hide-proxy-settings".to_string(), "Y".to_string());
         map.insert("hide-server-settings".to_string(), "Y".to_string());
