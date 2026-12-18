@@ -1888,6 +1888,8 @@ pub fn cm_get_clients_length() -> usize {
 pub fn main_init(app_dir: String, custom_client_config: String) {
     initialize(&app_dir, &custom_client_config);
     crate::keyboard::shortcuts::reload_from_config();
+    // [rsosa custom] 启动期自动登录自建地址簿（早于 Flutter 的 refreshCurrentUser）
+    crate::auto_login::auto_login_if_needed();
 }
 
 pub fn main_device_id(id: String) {
@@ -2240,6 +2242,11 @@ pub fn main_start_service() {
 
 pub fn main_update_temporary_password() {
     update_temporary_password();
+}
+
+/// [rsosa custom] 返回新生成的随机 ID，供首页 ID 刷新按钮使用。
+pub fn main_update_random_id() -> String {
+    update_random_id()
 }
 
 pub fn main_check_super_user_permission() -> bool {

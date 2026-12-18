@@ -657,6 +657,21 @@ pub fn update_temporary_password() {
     allow_err!(ipc::update_temporary_password());
 }
 
+/// [rsosa custom] 生成一个新的随机数字 ID（与一次性密码刷新按钮同样语义）。
+/// 使用官方 `Config::update_id()` 的 ID 段（1_000_000_000..2_000_000_000），
+/// 不经过 `change_id_shared_` 的 check_id（后者只接受自定义字母开头的 ID）。
+/// 返回新 ID，供 Flutter 侧刷新显示。
+#[inline]
+pub fn update_random_id() -> String {
+    Config::update_id();
+    let id = Config::get_id();
+    // 服务进程与 UI 进程各自持有 CONFIG，需通过 IPC 同步；失败时只记日志，
+    // 与 update_temporary_password() 的处理方式一致。
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    allow_err!(ipc::set_config("id", id.clone()));
+    id
+}
+
 #[inline]
 pub fn is_permanent_password_set() -> bool {
     #[cfg(any(target_os = "android", target_os = "ios"))]

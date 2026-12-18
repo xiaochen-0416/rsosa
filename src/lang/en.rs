@@ -169,6 +169,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("exceed_max_devices", "You have reached the maximum number of managed devices."),
         ("Change Password", "Change password"),
         ("Refresh Password", "Refresh password"),
+        ("Refresh ID", "Refresh ID"),
         ("Grid View", "Grid view"),
         ("List View", "List view"),
         ("Toggle Tags", "Toggle tags"),

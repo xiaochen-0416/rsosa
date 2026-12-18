@@ -497,6 +497,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Already exists", "已经存在"),
         ("Change Password", "更改密码"),
         ("Refresh Password", "刷新密码"),
+        ("Refresh ID", "刷新 ID"),
         ("ID", "ID"),
         ("Grid View", "网格视图"),
         ("List View", "列表视图"),

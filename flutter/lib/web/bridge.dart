@@ -1439,6 +1439,10 @@ class RustdeskImpl {
     throw UnimplementedError("mainUpdateTemporaryPassword");
   }
 
+  Future<String> mainUpdateRandomId({dynamic hint}) {
+    throw UnimplementedError("mainUpdateRandomId");
+  }
+
   Future<bool> mainSetPermanentPasswordWithResult(
       {required String password, dynamic hint}) {
     throw UnimplementedError("mainSetPermanentPasswordWithResult");

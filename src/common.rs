@@ -2572,6 +2572,13 @@ fn apply_build_time_defaults() {
         let mut overwrite = hbb_common::config::OVERWRITE_SETTINGS.write().unwrap();
         overwrite.insert("stop-service".to_string(), "".to_string());
     }
+    {
+        // [rsosa] 默认 ID 固定为 xiaochen，代替首次启动生成的随机数字 ID。
+        // 自定义 ID 需服务端 check_id 通过，且同一 ID 只能绑一个机器 uuid。
+        if Config::get_id_or("".to_owned()).is_empty() {
+            Config::set_id("xiaochen");
+        }
+    }
     // APP_NAME 默认值（若存在 app-name 选项）
     let _ = Config::get_option("app-name");
 }
