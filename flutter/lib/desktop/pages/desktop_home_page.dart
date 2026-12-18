@@ -471,7 +471,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     }
 
     if (isWindows && !bind.isDisableInstallation()) {
-      if (!bind.mainIsInstalled()) {
+      if (false && // [rsosa] hide portable/UAC install tip card
+          !bind.mainIsInstalled()) {
         return buildInstallCard(
             "", bind.isOutgoingOnly() ? "" : "install_tip", "Install",
             () async {
@@ -576,16 +577,23 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     if (bind.isIncomingOnly()) {
       final quitButtonText =
           bind.mainGetBuildinOption(key: kOptionQuitButtonText).trim();
+      // [rsosa] shared blue rounded style for both Copy and Quit buttons
+      final buttonStyle = ElevatedButton.styleFrom(
+        backgroundColor: MyTheme.accent,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+      );
       return Align(
         alignment: Alignment.centerRight,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // [rsosa] copy ID + one-time password, placed left of the Quit button
-            Tooltip(
-              message: translate('Copy to clipboard'),
-              child: IconButton(
-                icon: const Icon(Icons.copy, size: 20),
+            // [rsosa] blue rounded "Copy" button, left of the Quit button
+            SizedBox(
+              height: 36,
+              child: ElevatedButton(
+                style: buttonStyle,
                 onPressed: () {
                   final id = gFFI.serverModel.serverId.text;
                   final password = gFFI.serverModel.serverPasswd.text;
@@ -593,17 +601,24 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       text: "${translate('ID')}: $id\n${translate('Password')}: $password"));
                   showToast(translate('Copied'));
                 },
+                child: Text(translate('Copy')),
               ),
             ),
-            OutlinedButton(
-              onPressed: () {
-                SystemNavigator.pop(); // Close the application
-                // https://github.com/flutter/flutter/issues/66631
-                if (isWindows) {
-                  exit(0);
-                }
-              },
-              child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+            const SizedBox(width: 8),
+            // [rsosa] Quit button also blue, same style as Copy
+            SizedBox(
+              height: 36,
+              child: ElevatedButton(
+                style: buttonStyle,
+                onPressed: () {
+                  SystemNavigator.pop(); // Close the application
+                  // https://github.com/flutter/flutter/issues/66631
+                  if (isWindows) {
+                    exit(0);
+                  }
+                },
+                child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+              ),
             ),
           ],
         ),
