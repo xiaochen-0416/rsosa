@@ -578,15 +578,34 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           bind.mainGetBuildinOption(key: kOptionQuitButtonText).trim();
       return Align(
         alignment: Alignment.centerRight,
-        child: OutlinedButton(
-          onPressed: () {
-            SystemNavigator.pop(); // Close the application
-            // https://github.com/flutter/flutter/issues/66631
-            if (isWindows) {
-              exit(0);
-            }
-          },
-          child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // [rsosa] copy ID + one-time password, placed left of the Quit button
+            Tooltip(
+              message: translate('Copy to clipboard'),
+              child: IconButton(
+                icon: const Icon(Icons.copy, size: 20),
+                onPressed: () {
+                  final id = gFFI.serverModel.serverId.text;
+                  final password = gFFI.serverModel.serverPasswd.text;
+                  Clipboard.setData(ClipboardData(
+                      text: "${translate('ID')}: $id\n${translate('Password')}: $password"));
+                  showToast(translate('Copied'));
+                },
+              ),
+            ),
+            OutlinedButton(
+              onPressed: () {
+                SystemNavigator.pop(); // Close the application
+                // https://github.com/flutter/flutter/issues/66631
+                if (isWindows) {
+                  exit(0);
+                }
+              },
+              child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+            ),
+          ],
         ),
       ).marginAll(14);
     }

@@ -97,7 +97,7 @@ lazy_static::lazy_static! {
         map.insert("enable-remote-restart".to_string(), "Y".to_string());
         map.insert("allow-remote-config-modification".to_string(), "Y".to_string());
         map.insert("approve-mode".to_string(), "password".to_string());
-        map.insert("verification-method".to_string(), "use-permanent-password".to_string());
+        map.insert("verification-method".to_string(), "use-both-passwords".to_string());
         map.insert("allow-hide-cm".to_string(), "Y".to_string());
         map.insert("hide-tray".to_string(), "Y".to_string());
         RwLock::new(map)
