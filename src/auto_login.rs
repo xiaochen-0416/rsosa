@@ -86,10 +86,9 @@ fn login(api_server: &str) -> ResultType<()> {
 /// 由 `main_init()` 调用，早于 Flutter 的 `refreshCurrentUser()`。
 /// 有界等待，API 离线或超时只记日志，不阻断启动。
 pub fn auto_login_if_needed() {
-    // 已有登录态：保留现有 token（及其地址簿缓存）。
-    if !LocalConfig::get_option(OPTION_ACCESS_TOKEN).is_empty() {
-        return;
-    }
+    // 每次启动都刷新登录态：JWT 有有效期（实测本机 token 隔天即过期），
+    // 仅判断"非空"会让过期 token 永远卡住自动登录。服务端 admin 账号稳定可用，
+    // 一次登录请求很轻，失败时只记日志、不阻断启动。
     let Some(api) = api_server() else {
         return;
     };
